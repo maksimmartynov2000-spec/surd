@@ -113,7 +113,7 @@ window.appScreen = {
     if (!p || !s || s.who !== DB.cur) return;
     if (s.tab === 'prog' || s.tab === 'mix') UI.tab = s.tab;
     if (Array.isArray(s.recent)) UI.recent = s.recent.filter((x) => typeof x === 'string');
-    // версия 4 могла открыть лишнее задание законченного микса: его не возвращаем, итог — со вкладки «Микс»
+    // версия 2 могла открыть лишнее задание законченного микса: его не возвращаем, итог — со вкладки «Микс»
     if (s.view === 'mixrun' && mixDone(p.run) && !s.answered) { UI.view = null; UI.tab = 'mix'; } else if ((s.view === 'topic' && TOPIC[s.topic]) || (s.view === 'mixrun' && p.run)) {
       UI.view = s.view; UI.topic = s.topic;
       if (taskOk(s.task) && (s.view === 'mixrun' || s.task.topic === s.topic)) {

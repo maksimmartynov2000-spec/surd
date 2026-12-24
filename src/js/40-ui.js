@@ -70,13 +70,20 @@ function show() {
   else if (UI.view === 'topic' || UI.view === 'mixrun') app.innerHTML = viewTrain();
   else if (UI.view === 'mixres') app.innerHTML = viewMixRes();
   else app.innerHTML = UI.tab === 'mix' ? viewMix() : viewProg();
-  fitOptions();
+  fitTask();
 }
-// варианты ответа в две (три) колонки, но если хоть один не помещается — в одну (две)
-function fitOptions() {
-  const box = $('.opts');
-  if (!box || box.classList.contains('wide')) return;
-  if ([...box.querySelectorAll('.opt')].some((b) => b.scrollWidth > b.clientWidth + 1)) { box.classList.add('wide'); if (UI.task) UI.task.wide = true; }
+// Длинное условие — мельче, чтобы помещалось без прокрутки вбок (не мельче 21 px).
+// Варианты ответа — в две (три) колонки, но если хоть один не помещается — в одну (две). Повернули экран — заново.
+function fitTask() {
+  const wrap = $('.qcard .mxwrap'), box = $('.opts');
+  if (wrap) {
+    const mx = wrap.firstElementChild;
+    mx.style.fontSize = '';
+    for (let fs = parseFloat(getComputedStyle(mx).fontSize) - 1; fs >= 21 && wrap.scrollWidth > wrap.clientWidth; fs--) mx.style.fontSize = fs + 'px';
+  }
+  if (!box) return;
+  box.classList.remove('wide');
+  if ([...box.querySelectorAll('.opt')].some((b) => b.scrollWidth > b.clientWidth + 1)) box.classList.add('wide');
 }
 // приложение не закрывали, а день сменился: «Сегодня» — уже за новый день (вызывает boot)
 function dayTurn() {
@@ -168,7 +175,7 @@ function viewTrain() {
   h += '<section class="card qcard"><div class="qtext" lang="en">' + esc(t.q) + '</div>'
     + (t.x ? '<div class="mxwrap"><div class="mx">' + t.x + '</div></div>' : '')
     + (t.x2 ? '<div class="qx2" lang="en">' + t.x2 + '</div>' : '') + '</section></div>';
-  h += '<div class="ta"><div class="opts' + (t.wide ? ' wide' : '') + '">' + t.opts.map((x, i) => {
+  h += '<div class="ta"><div class="opts">' + t.opts.map((x, i) => {
     let cls = 'opt';
     if (UI.answered) { if (x.ok) cls += ' right'; else if (UI.answered.i === i) cls += ' wrong'; }
     return '<button type="button" class="' + cls + '" data-opt="' + i + '"' + (UI.answered ? ' disabled' : '') + '><span class="k">' + (i + 1) + '</span><span class="ov">' + x.h + '</span></button>';
@@ -232,7 +239,7 @@ function nextStep() {
 }
 
 // ---------- «Микс» ----------
-// Все ответы даны, итог ещё не открыт. До версии 5 «Продолжить» здесь давало лишнее задание: решено 6 из 5 — такой микс тоже закончен.
+// Все ответы даны, итог ещё не открыт. До версии 3 «Продолжить» здесь давало лишнее задание: решено 6 из 5 — такой микс тоже закончен.
 const mixDone = (run) => !!run && run.i >= run.n;
 function mixPool(p, cfg) { return TOPICS.filter((t) => cfg.lv.includes(t.lv)); }
 function viewMix() {
@@ -447,11 +454,12 @@ async function copyText(text) {
 // Второе касание того же места сразу после первого: экран уже сменился, и под пальцем другая кнопка (ответ → «Дальше», «Дальше» → вариант).
 // Такое касание пропускаем. Касание в другом месте работает сразу. С клавиатуры «Дальше» ждёт столько же после ответа.
 const ECHO_MS = 350, ECHO_PX = 48;
-const TAP = { t: -1e9, x: 0, y: 0, answer: -1e9 };
+const TAP = { t: -1e9, x: 0, y: 0, answer: -1e9, splash: false };
 function tapEcho(e, b) {
   const next = UI.answered && !UI.sheet && !!b.closest('.next');
+  const first = TAP.splash; TAP.splash = false; // первое касание после того, как заставку закрыли касанием: второй тап не должен открыть тему под пальцем
   if (e.detail === 0) return next && e.timeStamp - TAP.answer < ECHO_MS;
-  if ((next || b.dataset.opt !== undefined) && e.timeStamp - TAP.t < ECHO_MS && Math.hypot(e.clientX - TAP.x, e.clientY - TAP.y) < ECHO_PX) return true;
+  if ((next || first || b.dataset.opt !== undefined) && e.timeStamp - TAP.t < ECHO_MS && Math.hypot(e.clientX - TAP.x, e.clientY - TAP.y) < ECHO_PX) return true;
   TAP.t = e.timeStamp; TAP.x = e.clientX; TAP.y = e.clientY;
   return false;
 }
