@@ -266,6 +266,7 @@ textarea.text{min-height:120px;font-size:16px;resize:vertical;font-family:ui-mon
 .plist{display:flex;flex-direction:column;gap:6px}
 .plist .btn{justify-content:space-between}
 .small{font-size:14px;color:var(--muted)}
+@media (max-width:400px){.trow .nm .mxs span.en{font-size:14px}}
 @media (max-width:370px){.trow .nm .mxs{font-size:16px}.trow .nm .mxs span.en{font-size:14px}.mx{font-size:27px}.opt{font-size:19px}html.isroot .ab-title{font-size:22px}html:not(.isroot) .ab-title{font-size:14px;line-height:1.05;max-height:calc(3.15em + 6px);padding-block:3px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 

@@ -5,7 +5,7 @@
 //   q… , x… , sample, splash — на языке заданий: формулировки учебников страны, спорное — в CLAUDE.md, «Языки».
 // Корень как число: Великобритания — surd, США — radical, Китай — 二次根式; в остальных языках отдельного слова ученику не нужно.
 // Среди вариантов бывает верный, но не до конца упрощённый ответ (2√18 вместо 6√2): формулировка обязана просить упростить до конца.
-// В English (UK) — «Simplify fully» (в версии 3 было «Simplify») и прежнее «Expand and simplify»: решение владельца.
+// В English (UK) — «Simplify fully» и «Expand and simplify fully» (в версии 3 было без «fully»): решение владельца.
 (function (L) {
   'use strict';
   L.add('ru', {
@@ -64,7 +64,7 @@
     t16: 'Simplifying cube roots', d16: 'Take out the cube factor',
     t17: 'Calculating with cube roots', d17: 'Multiplying, like roots, simplify then add',
     qWork: 'Work out', qSimplify: 'Simplify fully', qOut: 'Simplify fully', qOut3: 'Simplify fully',
-    qExpand: 'Expand and simplify', qRat: 'Rationalise the denominator',
+    qExpand: 'Expand and simplify fully', qRat: 'Rationalise the denominator',
     xSimple: 'Give your answer in its simplest form.', xForm: 'Give your answer in the form {r}.',
     sample: '{q}:', splash: 'Simplify · Expand · Rationalise',
     codeNoteCloud: 'Your progress is already saved in the cloud. The code is there in case the cloud isn’t available or your tutor asks for a report.'

@@ -35,7 +35,7 @@ ok(!bad.alien.length, 'кириллица только в русском, иер
 ok(!bad.marks.length, 'кавычки и апострофы типографские, во французском пробелы перед знаками неразрывные' + list(bad.marks));
 
 // среди вариантов бывает верный, но не до конца упрощённый ответ: условие на каждом языке обязано просить упростить до конца
-const FULL = { ru: /до конца|простейшем|наименьшее/, 'en-GB': /Simplify fully|Expand and simplify|simplest|in the form/, 'en-US': /completely|simplest|as small as possible/, de: /so weit wie möglich|vollständig|möglichst klein/, fr: /au maximum|la plus simple|le plus petit possible/, es: /al máximo|más simple|más pequeño posible/, zh: /最简|尽可能小/ };
+const FULL = { ru: /до конца|простейшем|наименьшее/, 'en-GB': /implify fully|simplest|in the form/, 'en-US': /completely|simplest|as small as possible/, de: /so weit wie möglich|vollständig|möglichst klein/, fr: /au maximum|la plus simple|le plus petit possible/, es: /al máximo|más simple|más pequeño posible/, zh: /最简|尽可能小/ };
 const half = [];
 for (const id of IDS) for (const k of ['qSimplify', 'qExpand', 'xSimple', 'xForm']) if (!FULL[id].test(L.dict[id][k])) half.push(`${id} ${k}: ${L.dict[id][k]}`);
 ok(!half.length, 'условие на каждом языке просит упростить до конца' + list(half));
@@ -95,7 +95,7 @@ for (const id of IDS) {
       const q = G.taskQ(task.q, task.x2), q2 = task.x2 ? G.taskX2(task.x2) : '';
       (seen[id] = seen[id] || new Set()).add(q);
       if (!enSet.has(id) && (q === task.q || (q2 && q2 === task.x2))) wrong.push(`${id}: не переведено «${q}»`);
-      if (id === 'en-GB' && (q !== task.q.replace(/^Simplify$/, 'Simplify fully') || text(q2) !== text(task.x2 || '') || G.taskX(task.x) !== task.x || task.opts.some((o) => G.taskX(o.h) !== o.h))) wrong.push(`en-GB: ${q} ${show} — не как в версии 3 (кроме «Simplify fully»)`);
+      if (id === 'en-GB' && (q !== task.q.replace(/^(Simplify|Expand and simplify)$/, '$1 fully') || text(q2) !== text(task.x2 || '') || G.taskX(task.x) !== task.x || task.opts.some((o) => G.taskX(o.h) !== o.h))) wrong.push(`en-GB: ${q} ${show} — не как в версии 3 (кроме «fully»)`);
       const right = val(task.opts.find((o) => o.ok).h);
       if (task.opts.some((o) => !o.ok && Math.abs(val(o.h) - right) < 1e-9)) { twins++; if (!FULL[id].test(q + ' ' + q2)) wrong.push(`${id} тема ${t.id}: есть вариант, равный верному, а в условии только «${q} ${q2}»`); }
       if (/\[/.test(q + q2 + show)) wrong.push(`${id}: ${q} ${q2} ${show}`);

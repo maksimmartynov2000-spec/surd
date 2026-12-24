@@ -930,9 +930,11 @@ for (const [L, w, h] of [['320×568', 320, 568], ['360×640', 360, 640], ['375×
     const edge = async (what) => { const [a, b] = [await rect(page, what), await rect(page, '#app')]; return Math.abs(a.left - b.left); };
     ok(await edge('#abTitle') <= 1, `${L}: заголовок — в одну линию с карточками`);
     if (w < 560) {
-      const r = await page.evaluate(() => [...document.querySelectorAll('.trow')].map((t) => { const q = (s) => t.querySelector(s).getBoundingClientRect(); return { under: q('.pr').top >= q('.nm').bottom, line: q('.mxs').height < 50 }; }));
+      const r = await page.evaluate(() => [...document.querySelectorAll('.trow')].map((t) => { const q = (s) => t.querySelector(s).getBoundingClientRect(); return { under: q('.pr').top >= q('.nm').bottom, line: q('.mxs').height < 50, whole: q('.nx').top >= q('.en').bottom - 8 && q('.nx').left - q('.mxs').left < 2 && q('.nx').right <= q('.mxs').right + 1 }; }));
       ok(r.every((x) => x.under), `${L}: точки серии — отдельной строкой`);
-      if (w > 320) ok(r.every((x) => x.line), `${L}: пример темы — в одну строку (${r.map((x, i) => (x.line ? '' : i + 1)).filter(Boolean).join(', ')})`);
+      // «Expand and simplify fully» длиннее, чем было в версии 3: на экранах уже 390 px пример двух тем со скобками целиком уходит на вторую строку
+      const two = (x, i) => w < 390 && (i === 8 || i === 9 || w <= 320) && x.whole;
+      ok(r.every((x, i) => x.line || two(x, i)), `${L}: пример темы — в одну строку, а если не помещается — целиком на второй (${r.map((x, i) => (x.line || two(x, i) ? '' : i + 1)).filter(Boolean).join(', ')})`);
     }
     const tops = new Set(), badTitle = [], cut = [], off = [], small = [], order = [];
     for (let id = 1; id <= 17; id++) {
@@ -1162,11 +1164,11 @@ section('v4: тексты как в версии 3', async (T, browser, ok) => {
   await was.goto(T.origin + '/v3/?app-v=x'); await was.evaluate(WALK);
   const a = await was.evaluate(() => window.__walk()), b = await now.evaluate(() => window.__walk());
   const norm = (s) => s.replace(/SRD1\.[\w-]{20,}/g, 'КОД').replace(/Версия \d+/g, 'Версия N');
-  // единственная разница по решению владельца: «Simplify» в заданиях стало «Simplify fully» («Expand and simplify» — прежнее)
-  for (const k in a) a[k] = a[k].replace(/Simplify(?! ·)/g, 'Simplify fully');
+  // единственная разница по решению владельца: «Simplify» и «Expand and simplify» в заданиях — теперь с «fully»
+  for (const k in a) a[k] = a[k].replace(/(Simplify(?! ·)|Expand and simplify)/g, '$1 fully');
   const diff = Object.keys(a).filter((k) => norm(a[k]) !== norm(b[k] || ''));
   ok(Object.keys(a).length > 90, `экранов и окон для сравнения: ${Object.keys(a).length}`);
-  ok(!diff.length, 'русский интерфейс и задания English (UK): каждая буква как в версии 3, кроме «Simplify fully»' + (diff.length ? ' — ' + diff.length + ': ' + diff.slice(0, 3).map((k) => `${k}\n      было  ${norm(a[k]).slice(0, 700)}\n      стало ${norm(b[k] || '').slice(0, 700)}`).join('\n') : ''));
+  ok(!diff.length, 'русский интерфейс и задания English (UK): каждая буква как в версии 3, кроме «fully»' + (diff.length ? ' — ' + diff.length + ': ' + diff.slice(0, 3).map((k) => `${k}\n      было  ${norm(a[k]).slice(0, 700)}\n      стало ${norm(b[k] || '').slice(0, 700)}`).join('\n') : ''));
   ok(!now.errs.length && !was.errs.length, 'без ошибок JS ' + now.errs.join('; ') + was.errs.join('; '));
   await now.context().close();
 });

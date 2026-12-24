@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-24·147b6b39">
+<meta name="app-build" content="2026-12-24·968ddc50">
 <meta name="app-version" content="4">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
@@ -304,6 +304,7 @@ textarea.text{min-height:120px;font-size:16px;resize:vertical;font-family:ui-mon
 .plist{display:flex;flex-direction:column;gap:6px}
 .plist .btn{justify-content:space-between}
 .small{font-size:14px;color:var(--muted)}
+@media (max-width:400px){.trow .nm .mxs span.en{font-size:14px}}
 @media (max-width:370px){.trow .nm .mxs{font-size:16px}.trow .nm .mxs span.en{font-size:14px}.mx{font-size:27px}.opt{font-size:19px}html.isroot .ab-title{font-size:22px}html:not(.isroot) .ab-title{font-size:14px;line-height:1.05;max-height:calc(3.15em + 6px);padding-block:3px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -1216,7 +1217,7 @@ window.L10N = (function () {
 //   q… , x… , sample, splash — на языке заданий: формулировки учебников страны, спорное — в CLAUDE.md, «Языки».
 // Корень как число: Великобритания — surd, США — radical, Китай — 二次根式; в остальных языках отдельного слова ученику не нужно.
 // Среди вариантов бывает верный, но не до конца упрощённый ответ (2√18 вместо 6√2): формулировка обязана просить упростить до конца.
-// В English (UK) — «Simplify fully» (в версии 3 было «Simplify») и прежнее «Expand and simplify»: решение владельца.
+// В English (UK) — «Simplify fully» и «Expand and simplify fully» (в версии 3 было без «fully»): решение владельца.
 (function (L) {
   'use strict';
   L.add('ru', {
@@ -1275,7 +1276,7 @@ window.L10N = (function () {
     t16: 'Simplifying cube roots', d16: 'Take out the cube factor',
     t17: 'Calculating with cube roots', d17: 'Multiplying, like roots, simplify then add',
     qWork: 'Work out', qSimplify: 'Simplify fully', qOut: 'Simplify fully', qOut3: 'Simplify fully',
-    qExpand: 'Expand and simplify', qRat: 'Rationalise the denominator',
+    qExpand: 'Expand and simplify fully', qRat: 'Rationalise the denominator',
     xSimple: 'Give your answer in its simplest form.', xForm: 'Give your answer in the form {r}.',
     sample: '{q}:', splash: 'Simplify · Expand · Rationalise',
     codeNoteCloud: 'Your progress is already saved in the cloud. The code is there in case the cloud isn’t available or your tutor asks for a report.'
