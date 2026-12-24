@@ -1,8 +1,8 @@
 {
   "name": "Surds",
   "short_name": "Surds",
-  "description": "Тренажёр по корням",
-  "lang": "ru",
+  "description": "Surds practice",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
