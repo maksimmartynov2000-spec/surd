@@ -200,6 +200,8 @@ const splashWaiters = [];
 const afterSplash = (fn) => { if (splashGone) fn(); else splashWaiters.push(fn); };
 function splashHide() {
   const el = document.getElementById('splash');
+  // полная заставка — раз в день; сегодня её уже показали до конца — касание открывает приложение сразу
+  const today = dayKey(), again = store.get('splashDay', '') === today;
   const loaded = new Promise((r) => (document.readyState === 'complete' ? r() : window.addEventListener('load', r, { once: true })));
   const fonts = document.fonts && document.fonts.ready ? document.fonts.ready.catch(() => {}) : Promise.resolve();
   const icon = new Promise((r) => { const im = new Image(); im.onload = im.onerror = r; im.src = 'icon-192.png'; }); // значок — в кэш браузера
@@ -207,6 +209,7 @@ function splashHide() {
   const finish = () => {
     if (splashGone) return;
     splashGone = true;
+    store.set('splashDay', today);
     if (el) {
       el.classList.add('loaded');
       const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -215,13 +218,14 @@ function splashHide() {
     splashWaiters.splice(0).forEach((fn) => fn());
   };
   Promise.all([loaded, fonts, icon, minTime]).then(finish, finish);
-  // пропуск: после загрузки и не раньше 5-й секунды внизу появляется «Коснитесь, чтобы начать», касание сразу открывает приложение
-  const tapTime = new Promise((r) => setTimeout(r, Math.max(0, SPLASH_TAP_MS - performance.now())));
-  Promise.all([loaded, fonts, icon, tapTime]).then(() => {
+  // пропуск: при первом запуске за день — после загрузки и не раньше 5-й секунды, потом — сразу; внизу появляется «Коснитесь, чтобы начать», касание сразу открывает приложение
+  const canTap = () => {
     if (splashGone || !el) return;
     el.classList.add('tap');
-    el.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); finish(); });
-  }, () => {});
+    el.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); if (splashGone) return; TAP.t = e.timeStamp; TAP.x = e.clientX; TAP.y = e.clientY; TAP.splash = true; finish(); });
+  };
+  const tapTime = new Promise((r) => setTimeout(r, Math.max(0, SPLASH_TAP_MS - performance.now())));
+  if (again) canTap(); else Promise.all([loaded, fonts, icon, tapTime]).then(canTap, () => {});
   setTimeout(finish, 15000); // что бы ни случилось, заставка не останется навсегда
 }
 
@@ -243,6 +247,10 @@ function boot() {
   const p = me();
   if (p && p.run) UI.tab = 'mix';
   show();
+  window.addEventListener('resize', fitTask);
+  document.addEventListener('visibilitychange', dayTurn);
+  window.addEventListener('pageshow', dayTurn);
+  setInterval(dayTurn, 30000); // полночь, пока приложение на экране
   cloudStart(); // раньше updStart: при сворачивании сначала отправить прогресс, потом обновляться
   updStart();
   if (saveFail) afterSplash(() => toast('Не получается сохранять прогресс: возможно, включён частный режим браузера', 6000));
