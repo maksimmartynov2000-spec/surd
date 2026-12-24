@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-24·45446549">
+<meta name="app-build" content="2026-12-24·8efedb95">
 <meta name="app-version" content="4">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
@@ -304,7 +304,7 @@ textarea.text{min-height:120px;font-size:16px;resize:vertical;font-family:ui-mon
 .plist{display:flex;flex-direction:column;gap:6px}
 .plist .btn{justify-content:space-between}
 .small{font-size:14px;color:var(--muted)}
-@media (max-width:370px){.trow .nm .mxs{font-size:16px}.trow .nm .mxs span.en{font-size:14px}.mx{font-size:27px}.opt{font-size:19px}html.isroot .ab-title{font-size:22px}html:not(.isroot) .ab-title{font-size:14px;line-height:1.05;max-height:3.15em}}
+@media (max-width:370px){.trow .nm .mxs{font-size:16px}.trow .nm .mxs span.en{font-size:14px}.mx{font-size:27px}.opt{font-size:19px}html.isroot .ab-title{font-size:22px}html:not(.isroot) .ab-title{font-size:14px;line-height:1.05;max-height:calc(3.15em + 6px);padding-block:3px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* ---------- языки, первый запуск, установка ---------- */
@@ -362,6 +362,7 @@ html.upd #splash{display:none}
 .sp-ex path.rad{stroke:currentColor;stroke-width:3}
 .sp-ex path.c1{stroke:var(--sp-a1);fill:none} .sp-ex path.c2{stroke:var(--sp-a2);fill:none}
 .sp-title{font-family:var(--f-display);font-weight:600;font-size:36px;font-size:min(36px,9vw);line-height:1.15;white-space:nowrap;color:var(--accent);margin-top:4px;opacity:0}
+.nb{white-space:nowrap}
 .sp-sub{font-size:15px;font-weight:500;letter-spacing:.04em;text-align:center;text-wrap:balance;color:var(--ink);opacity:0}
 .sp-bar{width:58%;height:5px;border-radius:99px;background:var(--grid);overflow:hidden;margin-top:20px}
 .sp-bar>i{display:block;height:100%;width:0;border-radius:99px;background:var(--amber);animation:sp-load 10s cubic-bezier(.3,.6,.4,1) forwards}
@@ -1211,6 +1212,7 @@ window.L10N = (function () {
 // ===================== Фразы Surds =====================
 // Только то, чего нет в других тренажёрах: уровни, темы, формулировки заданий, подпись заставки, своя фраза про запасной код.
 //   lv1–5, ls1–5 — уровень и пояснение; t1–17, d1–17 — тема и пояснение (номер — id темы из 10-gen.js);
+//   \u2060 — запрет переноса после дефиса: «из-под».
 //   q… , x… , sample, splash — на языке заданий: формулировки учебников страны, спорное — в CLAUDE.md, «Языки».
 // Корень как число: Великобритания — surd, США — radical, Китай — 二次根式; в остальных языках отдельного слова ученику не нужно.
 // Среди вариантов бывает верный, но не до конца упрощённый ответ (2√18 вместо 6√2): формулировка обязана просить упростить до конца.
@@ -1241,7 +1243,7 @@ window.L10N = (function () {
     t15: 'Кубический корень из числа', d15: 'Какое число в кубе даёт это',
     t16: 'Упростить кубический корень', d16: 'Вынести множитель-куб',
     t17: 'Действия с кубическими корнями', d17: 'Умножение, подобные, упростить и сложить',
-    qWork: 'Вычислите', qSimplify: 'Упростите до конца', qOut: 'Вынесите множитель из-под знака корня', qOut3: 'Вынесите множитель из-под знака корня',
+    qWork: 'Вычислите', qSimplify: 'Упростите до конца', qOut: 'Вынесите множитель из-\u2060под знака корня', qOut3: 'Вынесите множитель из-\u2060под знака корня',
     qExpand: 'Раскройте скобки и упростите до конца', qRat: 'Избавьтесь от корня в знаменателе',
     xSimple: 'Ответ запишите в простейшем виде.', xForm: 'Ответ запишите в виде {r}, где <i>b</i> — наименьшее возможное натуральное число.',
     sample: '{q}:', splash: 'Упрощение\u00a0· Скобки\u00a0· Корень\u00a0в\u00a0знаменателе',
@@ -2251,8 +2253,9 @@ function taskQ(q, x2) {
   if (q === 'Simplify' && x2 === FORM_A3B) return TT('qOut3');
   return TASK_Q[q] ? TT(TASK_Q[q]) : q; // незнакомое (задание сохранила другая версия) — как есть
 }
-const formR = (i) => '<i>a</i>' + radH('<i>b</i>', i); // a√b, a∛b
-const taskX2 = (x2) => (x2 === SIMPLE ? TT('xSimple') : x2 === FORM_AB ? TT('xForm', { r: formR(2) }) : x2 === FORM_A3B ? TT('xForm', { r: formR(3) }) : x2);
+// «в форме a√b»: запись и знак препинания за ней — одним куском, чтобы строка не рвалась между a и √b
+const formAB = (i) => TT('xForm', { r: '\u0001' }).replace(/\u0001[.,]?/, (m) => '<span class="nb"><i>a</i>' + radH('<i>b</i>', i) + m.slice(1) + '</span>');
+const taskX2 = (x2) => (x2 === SIMPLE ? TT('xSimple') : x2 === FORM_AB ? formAB(2) : x2 === FORM_A3B ? formAB(3) : x2);
 // Условие или вариант ответа (html из 00-surd.js): знаки × ÷ и разряды — как в стране. Меняется только видимый текст:
 // в разметке тоже есть числа (рисунок корня). English (UK) — как в версии 3, без разрядов: «1000».
 function taskX(x) {

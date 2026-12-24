@@ -95,7 +95,7 @@ for (const id of IDS) {
       const q = G.taskQ(task.q, task.x2), q2 = task.x2 ? G.taskX2(task.x2) : '';
       (seen[id] = seen[id] || new Set()).add(q);
       if (!enSet.has(id) && (q === task.q || (q2 && q2 === task.x2))) wrong.push(`${id}: не переведено «${q}»`);
-      if (id === 'en-GB' && (q !== task.q || q2 !== (task.x2 || '') || G.taskX(task.x) !== task.x || task.opts.some((o) => G.taskX(o.h) !== o.h))) wrong.push(`en-GB: ${q} ${show} — не как в версии 3`);
+      if (id === 'en-GB' && (q !== task.q || text(q2) !== text(task.x2 || '') || G.taskX(task.x) !== task.x || task.opts.some((o) => G.taskX(o.h) !== o.h))) wrong.push(`en-GB: ${q} ${show} — не как в версии 3`);
       const right = val(task.opts.find((o) => o.ok).h);
       if (task.opts.some((o) => !o.ok && Math.abs(val(o.h) - right) < 1e-9)) { twins++; if (!FULL[id].test(q + ' ' + q2)) wrong.push(`${id} тема ${t.id}: есть вариант, равный верному, а в условии только «${q} ${q2}»`); }
       if (/\[/.test(q + q2 + show)) wrong.push(`${id}: ${q} ${q2} ${show}`);

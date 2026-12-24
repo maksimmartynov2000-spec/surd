@@ -1374,6 +1374,38 @@ for (const [w, h] of QUICK ? [[320, 568]] : [[320, 568], [360, 640], [393, 852],
   });
 }
 
+// «в форме a√b»: a, корень и знак препинания за ним — на одной строке, в обеих темах с такой припиской и в ошибках микса
+section('v4: a√b не рвётся', async (T, browser, ok) => {
+  const page = await openApp(T, browser, { reducedMotion: 'reduce' });
+  await page.evaluate(() => addProfile('Anna'));
+  for (const w of [320, 344, 360, 375, 393, 430, 667, 834]) {
+    await page.setViewportSize({ width: w, height: w === 667 ? 375 : 800 });
+    const r = await page.evaluate((langs) => {
+      const bad = []; let n = 0;
+      // хвосты букв в названии темы не срезаны: под строкой есть запас
+      const title = (what) => { const el = document.querySelector('#abTitle'), rg = document.createRange(); rg.selectNodeContents(el); const t = rg.getBoundingClientRect(), b = el.getBoundingClientRect(); if (t.bottom > b.bottom + 0.6 || t.top < b.top - 0.6) bad.push(what + ': название срезано на ' + (t.bottom - b.bottom).toFixed(1)); };
+      const look = (what) => { for (const el of document.querySelectorAll('.qx2')) {
+        const rt = el.querySelector('.rt'); if (!rt) continue; n++;
+        const a = el.querySelector('i').getBoundingClientRect(), q = rt.getBoundingClientRect(), rg = document.createRange(), t = rt.nextSibling || rt.parentNode.nextSibling;
+        rg.setStart(t, 0); rg.setEnd(t, 1); const p = rg.getBoundingClientRect(), same = (x) => x.bottom > q.top && x.top < q.bottom;
+        if (!same(a) || a.right > q.left + 2) bad.push(what + ': a и корень на разных строках');
+        if (/[.,，。]/.test(t.textContent[0]) && !same(p)) bad.push(what + ': знак препинания отдельно');
+        if (el.scrollWidth > el.clientWidth) bad.push(what + ': не помещается');
+      } };
+      for (const id of langs) {
+        LANG.ui = LANG.task = id; drawLang();
+        const tasks = [4, 16].map((k) => { seedRnd(5); return genTask(k, null); });
+        tasks.forEach((t) => { UI.view = 'topic'; UI.topic = t.topic; UI.task = t; UI.answered = null; show(); look(id + ' тема ' + t.topic); title(id + ' тема ' + t.topic); });
+        UI.view = 'mixres'; UI.mixRes = { n: 5, i: 2, ok: 0, wrong: tasks.map((t) => ({ q: t.q, x: t.x, x2: t.x2, your: t.opts[0].h, right: t.opts[1].h, topic: t.topic })) }; show(); look(id + ' итог');
+      }
+      UI.view = null; UI.task = null; show();
+      return { bad, n };
+    }, LANGS);
+    ok(r.n === 28 && !r.bad.length, `${w} px, 7 языков (${r.n}): ${r.bad.slice(0, 6).join('; ')}`);
+  }
+  await page.context().close();
+});
+
 // то же на остальных языках: слова условия длиннее, разряды и десятичный знак другие
 section('v4: самые длинные задания', async (T, browser, ok) => {
   await Promise.all([[320, 568], [360, 640], [393, 852], [852, 393], [667, 375], [834, 1194]].map(async ([w, h]) => {

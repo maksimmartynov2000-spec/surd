@@ -50,8 +50,9 @@ function taskQ(q, x2) {
   if (q === 'Simplify' && x2 === FORM_A3B) return TT('qOut3');
   return TASK_Q[q] ? TT(TASK_Q[q]) : q; // незнакомое (задание сохранила другая версия) — как есть
 }
-const formR = (i) => '<i>a</i>' + radH('<i>b</i>', i); // a√b, a∛b
-const taskX2 = (x2) => (x2 === SIMPLE ? TT('xSimple') : x2 === FORM_AB ? TT('xForm', { r: formR(2) }) : x2 === FORM_A3B ? TT('xForm', { r: formR(3) }) : x2);
+// «в форме a√b»: запись и знак препинания за ней — одним куском, чтобы строка не рвалась между a и √b
+const formAB = (i) => TT('xForm', { r: '\u0001' }).replace(/\u0001[.,]?/, (m) => '<span class="nb"><i>a</i>' + radH('<i>b</i>', i) + m.slice(1) + '</span>');
+const taskX2 = (x2) => (x2 === SIMPLE ? TT('xSimple') : x2 === FORM_AB ? formAB(2) : x2 === FORM_A3B ? formAB(3) : x2);
 // Условие или вариант ответа (html из 00-surd.js): знаки × ÷ и разряды — как в стране. Меняется только видимый текст:
 // в разметке тоже есть числа (рисунок корня). English (UK) — как в версии 3, без разрядов: «1000».
 function taskX(x) {
