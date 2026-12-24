@@ -10,9 +10,9 @@
 | Ключ | Русский | English (UK) | English (US) | Deutsch | Français | Español | 中文 |
 |---|---|---|---|---|---|---|---|
 | `qWork` | Вычислите | Work out | Evaluate | Berechne | Calcule | Calcula | 计算 |
-| `qSimplify` | Упростите до конца | Simplify | Simplify completely | Vereinfache so weit wie möglich | Simplifie au maximum | Simplifica al máximo | 化为最简形式 |
-| `qOut` | Вынесите множитель из-⁠под знака корня | Simplify | Write in simplest radical form | Ziehe teilweise die Wurzel | Simplifie la racine carrée | Extrae factores de la raíz | 化为最简二次根式 |
-| `qOut3` | Вынесите множитель из-⁠под знака корня | Simplify | Write in simplest radical form | Ziehe teilweise die Wurzel | Simplifie la racine cubique | Extrae factores de la raíz | 化为最简形式 |
+| `qSimplify` | Упростите до конца | Simplify fully | Simplify completely | Vereinfache so weit wie möglich | Simplifie au maximum | Simplifica al máximo | 化为最简形式 |
+| `qOut` | Вынесите множитель из-⁠под знака корня | Simplify fully | Write in simplest radical form | Ziehe teilweise die Wurzel | Simplifie la racine carrée | Extrae factores de la raíz | 化为最简二次根式 |
+| `qOut3` | Вынесите множитель из-⁠под знака корня | Simplify fully | Write in simplest radical form | Ziehe teilweise die Wurzel | Simplifie la racine cubique | Extrae factores de la raíz | 化为最简形式 |
 | `qExpand` | Раскройте скобки и упростите до конца | Expand and simplify | Multiply and simplify completely | Multipliziere aus und vereinfache so weit wie möglich | Développe et simplifie au maximum | Desarrolla y simplifica al máximo | 去括号，并化为最简形式 |
 | `qRat` | Избавьтесь от корня в знаменателе | Rationalise the denominator | Rationalize the denominator | Mache den Nenner rational | Écris sans racine carrée au dénominateur | Racionaliza el denominador | 将分母有理化 |
 | `xSimple` | Ответ запишите в простейшем виде. | Give your answer in its simplest form. | Write your answer in simplest form. | Vereinfache und kürze das Ergebnis vollständig. | Donne le résultat sous la forme la plus simple. | Da el resultado en su forma más simple. | 结果写成最简形式。 |

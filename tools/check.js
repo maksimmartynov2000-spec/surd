@@ -456,6 +456,8 @@ section('обновление: свой экран', async (T, browser, ok) => {
   const text = () => page.evaluate(() => document.getElementById('app').innerHTML);
   let n = 1;
   const next = async (what, more) => { // экран до и после обновления одинаковый
+    // «Дальше» при высоком условии подъезжает плавно: замерять, когда прокрутка остановилась (10 кадров подряд на месте)
+    await page.evaluate(() => new Promise((done) => { let y = window.scrollY, still = 0; const f = () => { still = window.scrollY === y ? still + 1 : 0; y = window.scrollY; if (still >= 10) done(); else requestAnimationFrame(f); }; requestAnimationFrame(f); }));
     const before = await text(), y = await page.evaluate(() => Math.round(window.scrollY));
     const done = await update(T, page, '/', ++n);
     ok(done, `${what}: обновилось`);
@@ -502,6 +504,15 @@ section('обновление: свой экран', async (T, browser, ok) => {
   await page.click('#bNext');
   await next('итог микса', async () => { ok(await page.isVisible('.score') && await page.evaluate(() => window.__app.me().mixes.length === 1), 'микс записан один раз'); });
   await page.click('[data-act="back"]');
+  // маленький экран: «Дальше» подъехала к месту — после обновления прокрутка та же, а не с начала
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.click('.tab[data-tab="prog"]'); await page.click('.trow[data-topic="9"]');
+  await page.waitForTimeout(400); // быстрее — второе касание того же места, приложение его не принимает
+  await page.click('.opt[data-opt="0"]');
+  await page.waitForFunction(() => window.scrollY > 20);
+  await next('ответ на маленьком экране');
+  await page.click('#abBack'); await page.click('.tab[data-tab="mix"]');
+  await page.setViewportSize({ width: 393, height: 852 });
   // окна
   await page.click('#tMe');
   ok(new RegExp('Версия ' + VER + '(?![\\d·.-])').test(await page.textContent('#sheet')), `человек видит «Версия ${VER}»`);
@@ -1151,9 +1162,11 @@ section('v4: тексты как в версии 3', async (T, browser, ok) => {
   await was.goto(T.origin + '/v3/?app-v=x'); await was.evaluate(WALK);
   const a = await was.evaluate(() => window.__walk()), b = await now.evaluate(() => window.__walk());
   const norm = (s) => s.replace(/SRD1\.[\w-]{20,}/g, 'КОД').replace(/Версия \d+/g, 'Версия N');
+  // единственная разница по решению владельца: «Simplify» в заданиях стало «Simplify fully» («Expand and simplify» — прежнее)
+  for (const k in a) a[k] = a[k].replace(/Simplify(?! ·)/g, 'Simplify fully');
   const diff = Object.keys(a).filter((k) => norm(a[k]) !== norm(b[k] || ''));
   ok(Object.keys(a).length > 90, `экранов и окон для сравнения: ${Object.keys(a).length}`);
-  ok(!diff.length, 'русский интерфейс и задания English (UK): каждая буква как в версии 3' + (diff.length ? ' — ' + diff.length + ': ' + diff.slice(0, 3).map((k) => `${k}\n      было  ${norm(a[k]).slice(0, 700)}\n      стало ${norm(b[k] || '').slice(0, 700)}`).join('\n') : ''));
+  ok(!diff.length, 'русский интерфейс и задания English (UK): каждая буква как в версии 3, кроме «Simplify fully»' + (diff.length ? ' — ' + diff.length + ': ' + diff.slice(0, 3).map((k) => `${k}\n      было  ${norm(a[k]).slice(0, 700)}\n      стало ${norm(b[k] || '').slice(0, 700)}`).join('\n') : ''));
   ok(!now.errs.length && !was.errs.length, 'без ошибок JS ' + now.errs.join('; ') + was.errs.join('; '));
   await now.context().close();
 });
