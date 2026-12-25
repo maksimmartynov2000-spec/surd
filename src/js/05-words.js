@@ -36,7 +36,6 @@
     qExpand: 'Раскройте скобки и упростите до конца', qRat: 'Избавьтесь от корня в знаменателе',
     xSimple: 'Ответ запишите в простейшем виде.', xForm: 'Ответ запишите в виде {r}, где <i>b</i> — наименьшее возможное натуральное число.',
     sample: '{q}:', splash: 'Упрощение\u00a0· Скобки\u00a0· Корень\u00a0в\u00a0знаменателе',
-    codeNoteCloud: 'Прогресс и так сохраняется в облаке. Код — на случай, если облако недоступно или репетитор просит отчёт.'
   });
 
   var gb = {
@@ -67,7 +66,6 @@
     qExpand: 'Expand and simplify fully', qRat: 'Rationalise the denominator',
     xSimple: 'Give your answer in its simplest form.', xForm: 'Give your answer in the form {r}.',
     sample: '{q}:', splash: 'Simplify · Expand · Rationalise',
-    codeNoteCloud: 'Your progress is already saved in the cloud. The code is there in case the cloud isn’t available or your tutor asks for a report.'
   };
   L.add('en-GB', gb);
   L.add('en-US', gb);
@@ -123,7 +121,6 @@
     qExpand: 'Multipliziere aus und vereinfache so weit wie möglich', qRat: 'Mache den Nenner rational',
     xSimple: 'Vereinfache und kürze das Ergebnis vollständig.', xForm: 'Gib das Ergebnis in der Form {r} an. Dabei soll <i>b</i> möglichst klein sein.',
     sample: '{q}:', splash: 'Vereinfachen\u00a0· Ausmultiplizieren\u00a0· Nenner\u00a0rational\u00a0machen',
-    codeNoteCloud: 'Dein Fortschritt wird schon in der Cloud gespeichert. Der Code ist für den Fall, dass die Cloud nicht erreichbar ist oder deine Lehrkraft einen Bericht möchte.'
   });
 
   L.add('fr', {
@@ -154,7 +151,6 @@
     qExpand: 'Développe et simplifie au maximum', qRat: 'Écris sans racine carrée au dénominateur',
     xSimple: 'Donne le résultat sous la forme la plus simple.', xForm: 'Donne le résultat sous la forme {r}, avec <i>b</i> entier le plus petit possible.',
     sample: '{q} :', splash: 'Simplifier\u00a0· Développer\u00a0· Racine\u00a0au\u00a0dénominateur',
-    codeNoteCloud: 'Ta progression est déjà enregistrée dans le cloud. Le code sert si le cloud n’est pas disponible ou si ton prof demande un bilan.'
   });
 
   L.add('es', {
@@ -185,7 +181,6 @@
     qExpand: 'Desarrolla y simplifica al máximo', qRat: 'Racionaliza el denominador',
     xSimple: 'Da el resultado en su forma más simple.', xForm: 'Da el resultado en la forma {r}, con <i>b</i> natural lo más pequeño posible.',
     sample: '{q}:', splash: 'Simplificar\u00a0· Desarrollar\u00a0· Racionalizar',
-    codeNoteCloud: 'Tu progreso ya se guarda en la nube. El código sirve por si la nube no está disponible o tu profe pide un informe.'
   });
 
   L.add('zh', {
@@ -216,6 +211,5 @@
     qExpand: '去括号，并化为最简形式', qRat: '将分母有理化',
     xSimple: '结果写成最简形式。', xForm: '结果写成 {r} 的形式，其中 <i>b</i> 是尽可能小的正整数。',
     sample: '{q}：', splash: '化简 · 去括号 · 分母有理化',
-    codeNoteCloud: '你的进度已经保存在云端。云端无法使用，或者老师需要学习报告时，可以用这个代码。'
   });
 })(window.L10N);
